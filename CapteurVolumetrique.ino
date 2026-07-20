@@ -1,39 +1,54 @@
+#include <FastLED.h>
 
-const short PIR_PIN = 5;
-const unsigned int MINUTE_BEFORE_INACTIVITY = 2;
+#define LED_PIN 5
+#define NUM_LEDS 20
+#define PIR_PIN 4
+const double MINUTE_BEFORE_INACTIVITY = (double) 1 / 60 * 3;
 
-unsigned long time = 0; 
+CRGB leds[NUM_LEDS];
+
+unsigned long timeAtTheDetection = 0;
 bool isDetected = false;
+bool waitBeforeDetecttion = false;
 
-unsigned long milis_to_min(const unsigned long t){
-  return t / 1000 / 60;
+double milis_to_min(const unsigned long t) {
+  return (double)t / 1000 / 60;
+}
+double milis_to_sec(const unsigned long t){
+  return (double)t / 1000;
 }
 
 void setup() {
   Serial.begin(9600);
-  Serial.println("=== PIR Captor ===");
+  Serial.println("=== PIR Captor ===\n");
   pinMode(PIR_PIN, INPUT);
   Serial.println("Listening the PIR captor on port: " + String(PIR_PIN));
+  Serial.println("Inactivity is set after " + String(MINUTE_BEFORE_INACTIVITY) + " minutes.");
+  FastLED.addLeds<WS2812B, LED_PIN>(leds, NUM_LEDS);
 }
 
 void loop() {
-  if(digitalRead(PIR_PIN)){
+  unsigned long ml = millis();
+  if (digitalRead(PIR_PIN) == HIGH) {
     // logic when someone is detected
-    if(!isDetected){ // Called only ones when someone is detected
+    if (!isDetected) {  // Called only ones when someone is detected
       isDetected = true;
-      time = 0;
-      Serial.println("Movement detected !");      
+      Serial.println("Movement detected !");
     }
+    timeAtTheDetection = ml;
   }
+  
 
-  if(isDetected){
-    time += millis(); // Add elapsed time
-    if(milis_to_min(time) > MINUTE_BEFORE_INACTIVITY){ // Check for inactivity 
+  if (isDetected) {
+    fill_solid(leds, NUM_LEDS, CRGB::Red);
+    if (milis_to_min(ml - timeAtTheDetection) > MINUTE_BEFORE_INACTIVITY) {  // Check for inactivity
       isDetected = false;
-      time = 0;
-      Serial.println("Nobody was detected during: " + String(MINUTE_BEFORE_INACTIVITY) + ". Reseting.");
-    }  
+      timeAtTheDetection = ml;
+      Serial.println("Nobody was detected during: " + String(MINUTE_BEFORE_INACTIVITY) + "min. Reseting.");
+    }
+  }else{
+    fill_solid(leds, NUM_LEDS, CRGB::Green);
   }
-
-
+  FastLED.show();
+  
 }
