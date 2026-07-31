@@ -1,9 +1,10 @@
 #include <FastLED.h>
 
-#define LED_PIN 5
-#define NUM_LEDS 20
-#define PIR_PIN 4
-const double MINUTE_BEFORE_INACTIVITY = (double) 1 / 60 * 3;
+#define LED_PIN 5 // Pin of the LED
+#define PIR_PIN 9 // Pin of the PIR captor
+#define NUM_LEDS 20 // Number of leds
+
+const double MINUTE_BEFORE_INACTIVITY = (double) 1 / 60 * 3; // Minutes before the system say turn off the system saying "nobody there"
 
 CRGB leds[NUM_LEDS];
 
@@ -19,7 +20,7 @@ double milis_to_sec(const unsigned long t){
 }
 
 void setup() {
-  Serial.begin(9600);
+  Serial.begin(19200);
   Serial.println("=== PIR Captor ===\n");
   pinMode(PIR_PIN, INPUT);
   Serial.println("Listening the PIR captor on port: " + String(PIR_PIN));
@@ -29,7 +30,7 @@ void setup() {
 
 void loop() {
   unsigned long ml = millis();
-  if (digitalRead(PIR_PIN) == HIGH) {
+  if (digitalRead(PIR_PIN) == LOW) {
     // logic when someone is detected
     if (!isDetected) {  // Called only ones when someone is detected
       isDetected = true;
